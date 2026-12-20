@@ -23,3 +23,6 @@ In repository Settings → Pages, choose Deploy from a branch, select `main`, an
 - Chat history is stored in this browser's local storage.
 - No sign-in or account system is included.
 - Do not put Cloudflare secrets or API keys in frontend code.
+
+
+Live site: https://ai-loop-gwz.pages.dev
