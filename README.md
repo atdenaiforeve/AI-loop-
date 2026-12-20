@@ -1,30 +1,24 @@
 # AI Loop
 
-A ChatGPT-style experimental chat interface powered by a Cloudflare Workers AI backend.
+A ChatGPT-style experimental chat interface powered by Cloudflare Workers AI.
+
+## Live site
+https://ai-loop-gwz.pages.dev
 
 ## Stack
 - Frontend: static HTML, CSS and JavaScript
+- Hosting: Cloudflare Pages, connected to this GitHub repository
 - Backend: Cloudflare Worker `recursion-lab-ai`
 - Model: `@cf/zai-org/glm-4.7-flash`
 
-## Run locally
-Open `index.html` in a browser. The interface is ready, but live AI responses are not available until the Worker is made public and its CORS policy is configured.
-
-## Connect the Worker
-The frontend sends a JSON `messages` array to:
+## How it works
+The browser sends the conversation to:
 `POST https://recursion-lab-ai.pagey101212.workers.dev/chat`
 
-The Worker currently has its workers.dev route disabled. Keep it disabled until you're ready to configure public access and suitable usage controls. Then configure CORS for the deployed site origin and test `/health` and `/chat`.
+Health check:
+`GET https://recursion-lab-ai.pagey101212.workers.dev/health`
 
-## Deploy with GitHub Pages
-In repository Settings → Pages, choose Deploy from a branch, select `main`, and use the `/(root)` folder.
+No sign-in or user account system is included. Conversation history is stored in the browser's local storage.
 
-## Notes
-- Chat history is stored in this browser's local storage.
-- No sign-in or account system is included.
-- Do not put Cloudflare secrets or API keys in frontend code.
-
-
-Live site: https://ai-loop-gwz.pages.dev
-
-Cloudflare Pages deploy trigger updated.
+## Important
+The AI endpoint is public and does not require a key or sign-in. Anyone who knows the endpoint can send requests, which use the Cloudflare Workers AI allowance on the connected account. Do not put account secrets in frontend code.
