@@ -23,8 +23,8 @@
     header{height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;border-bottom:1px solid #303030}
     .model{font-size:14px;color:#e6e6e6}.model span{color:var(--muted);font-size:12px;margin-left:7px}
     .status{font-size:12px;color:var(--muted)}
-    .chat{flex:1;overflow:auto;scroll-behavior:smooth}
-    .inner{max-width:790px;margin:0 auto;padding:34px 24px 24px}
+    .chat{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;scroll-behavior:smooth}
+    .inner{max-width:790px;min-height:100%;margin:0 auto;padding:34px 24px 32px}
     .welcome{min-height:48vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:30px 0}
     .welcome .big-mark{width:52px;height:52px;border-radius:17px;background:var(--accent);display:grid;place-items:center;font-size:25px;font-weight:800;margin-bottom:20px}
     h1{font-size:29px;letter-spacing:-.7px;margin:0 0 8px;font-weight:600}.sub{color:var(--muted);margin:0 0 28px}
@@ -66,12 +66,6 @@
         <div class="big-mark">∞</div>
         <h1>What can I help with?</h1>
         <p class="sub">A new conversation starts here.</p>
-        <div class="suggestions">
-          <button class="suggestion" data-prompt="Explain how recursive prompting works, with a simple example."><strong>Explore an idea</strong><small>Learn something interesting</small></button>
-          <button class="suggestion" data-prompt="Help me plan a small coding project from scratch."><strong>Build something</strong><small>Turn an idea into a project</small></button>
-          <button class="suggestion" data-prompt="Give me three unusual science questions worth investigating."><strong>Get curious</strong><small>Find a question worth exploring</small></button>
-          <button class="suggestion" data-prompt="Tell me a short, surprising fact and explain why it matters."><strong>Surprise me</strong><small>Something unexpected</small></button>
-        </div>
       </div>
     </div></section>
     <div class="composer-wrap">
@@ -145,9 +139,8 @@
   $("form").addEventListener("submit",e=>{e.preventDefault();sendMessage($("input").value);});
   $("input").addEventListener("input",resizeInput);
   $("input").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("form").requestSubmit();}});
-  $("newChat").onclick=()=>{messages=[];$("inner").innerHTML='<div class="welcome" id="welcome"><div class="big-mark">∞</div><h1>What can I help with?</h1><p class="sub">A new conversation starts here.</p><div class="suggestions"><button class="suggestion" data-prompt="Explain how recursive prompting works, with a simple example."><strong>Explore an idea</strong><small>Learn something interesting</small></button><button class="suggestion" data-prompt="Help me plan a small coding project from scratch."><strong>Build something</strong><small>Turn an idea into a project</small></button><button class="suggestion" data-prompt="Give me three unusual science questions worth investigating."><strong>Get curious</strong><small>Find a question worth exploring</small></button><button class="suggestion" data-prompt="Tell me a short, surprising fact and explain why it matters."><strong>Surprise me</strong><small>Something unexpected</small></button></div></div>';bindSuggestions();$("status").textContent="Ready";};
-  function bindSuggestions(){document.querySelectorAll("[data-prompt]").forEach(b=>b.onclick=()=>sendMessage(b.dataset.prompt));}
-  bindSuggestions();renderHistory();
+  $("newChat").onclick=()=>{messages=[];$("inner").innerHTML='<div class="welcome" id="welcome"><div class="big-mark">∞</div><h1>What can I help with?</h1><p class="sub">A new conversation starts here.</p></div>';$("status").textContent="Ready";$("chat").scrollTop=0;$("input").focus();};
+  renderHistory();
 </script>
 </body>
 </html>
