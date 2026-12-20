@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#212121">
+  <title>AI Loop</title>
+  <style>
+    :root{color-scheme:dark;--bg:#212121;--panel:#171717;--panel2:#2b2b2b;--line:#353535;--text:#ececec;--muted:#a1a1aa;--accent:#10a37f;--user:#303030}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;height:100dvh;overflow:hidden}
+    button,textarea{font:inherit}button{color:inherit;cursor:pointer}
+    .app{height:100%;display:grid;grid-template-columns:260px 1fr}
+    aside{background:var(--panel);border-right:1px solid var(--line);padding:14px;display:flex;flex-direction:column;gap:14px}
+    .brand{display:flex;align-items:center;gap:10px;padding:7px 5px 16px;font-weight:650;font-size:17px}
+    .mark{width:30px;height:30px;border-radius:10px;background:var(--accent);display:grid;place-items:center;color:white;font-weight:800}
+    .new-chat{border:1px solid #4a4a4a;background:transparent;border-radius:10px;padding:11px 12px;text-align:left;display:flex;gap:10px;align-items:center}
+    .new-chat:hover,.history-item:hover{background:var(--panel2)}
+    .side-label{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);padding:10px 7px 3px}
+    .history{overflow:auto;display:flex;flex-direction:column;gap:4px}
+    .history-item{border:0;background:transparent;text-align:left;border-radius:8px;padding:9px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#d4d4d4}
+    .side-bottom{margin-top:auto;color:var(--muted);font-size:12px;padding:10px 6px}
+    main{min-width:0;display:flex;flex-direction:column;position:relative}
+    header{height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;border-bottom:1px solid #303030}
+    .model{font-size:14px;color:#e6e6e6}.model span{color:var(--muted);font-size:12px;margin-left:7px}
+    .status{font-size:12px;color:var(--muted)}
+    .chat{flex:1;overflow:auto;scroll-behavior:smooth}
+    .inner{max-width:790px;margin:0 auto;padding:34px 24px 24px}
+    .welcome{min-height:48vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:30px 0}
+    .welcome .big-mark{width:52px;height:52px;border-radius:17px;background:var(--accent);display:grid;place-items:center;font-size:25px;font-weight:800;margin-bottom:20px}
+    h1{font-size:29px;letter-spacing:-.7px;margin:0 0 8px;font-weight:600}.sub{color:var(--muted);margin:0 0 28px}
+    .suggestions{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(100%,590px);text-align:left}
+    .suggestion{border:1px solid #414141;background:transparent;border-radius:12px;padding:13px 15px;color:#ddd;text-align:left}
+    .suggestion:hover{background:#2b2b2b}
+    .suggestion strong{display:block;font-weight:550;margin-bottom:3px}.suggestion small{color:var(--muted)}
+    .message{display:flex;gap:15px;margin:0 0 27px;align-items:flex-start}
+    .avatar{flex:0 0 30px;height:30px;border-radius:10px;background:#3b3b3b;display:grid;place-items:center;font-size:13px;font-weight:700}
+    .message.assistant .avatar{background:var(--accent)}
+    .bubble{min-width:0;max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere;padding-top:2px}
+    .message.user .bubble{background:var(--user);padding:10px 15px;border-radius:18px;max-width:min(85%,650px)}
+    .message.user{justify-content:flex-end}.message.user .avatar{order:2;background:#555}
+    .message.user .bubble{order:1}
+    .typing{color:var(--muted);font-size:13px}
+    .composer-wrap{padding:10px 22px 20px;background:linear-gradient(transparent,var(--bg) 20%)}
+    .composer{max-width:790px;margin:0 auto;border:1px solid #4a4a4a;background:#2f2f2f;border-radius:24px;padding:10px 12px 10px 17px;display:flex;align-items:flex-end;gap:10px;box-shadow:0 8px 30px #0002}
+    textarea{resize:none;outline:none;border:0;background:transparent;color:var(--text);width:100%;max-height:180px;min-height:28px;padding:4px 0;line-height:1.5}
+    textarea::placeholder{color:#999}
+    .send{width:36px;height:36px;flex:0 0 36px;border:0;border-radius:50%;background:#f4f4f4;color:#171717;display:grid;place-items:center;font-size:19px;font-weight:700}
+    .send:disabled{opacity:.35;cursor:not-allowed}.hint{text-align:center;color:#888;font-size:11px;margin:9px auto 0;max-width:790px}
+    .error{color:#ffb4ab;background:#482c2a;border:1px solid #75433e;padding:11px 14px;border-radius:10px;margin:12px 0}
+    @media(max-width:700px){.app{grid-template-columns:1fr}aside{display:none}header{padding:0 15px}.inner{padding:22px 16px}.composer-wrap{padding:8px 12px 14px}.suggestions{grid-template-columns:1fr}h1{font-size:25px}.welcome{min-height:42vh}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand"><div class="mark">∞</div><span>AI Loop</span></div>
+    <button class="new-chat" id="newChat"><span>＋</span> New chat</button>
+    <div class="side-label">Recent</div>
+    <div class="history" id="history"></div>
+    <div class="side-bottom">AI Loop · Experimental chat<br>Powered by Cloudflare Workers AI</div>
+  </aside>
+  <main>
+    <header><div class="model">AI Loop <span>· GLM-4.7-Flash</span></div><div class="status" id="status">Ready</div></header>
+    <section class="chat" id="chat"><div class="inner" id="inner">
+      <div class="welcome" id="welcome">
+        <div class="big-mark">∞</div>
+        <h1>What can I help with?</h1>
+        <p class="sub">A new conversation starts here.</p>
+        <div class="suggestions">
+          <button class="suggestion" data-prompt="Explain how recursive prompting works, with a simple example."><strong>Explore an idea</strong><small>Learn something interesting</small></button>
+          <button class="suggestion" data-prompt="Help me plan a small coding project from scratch."><strong>Build something</strong><small>Turn an idea into a project</small></button>
+          <button class="suggestion" data-prompt="Give me three unusual science questions worth investigating."><strong>Get curious</strong><small>Find a question worth exploring</small></button>
+          <button class="suggestion" data-prompt="Tell me a short, surprising fact and explain why it matters."><strong>Surprise me</strong><small>Something unexpected</small></button>
+        </div>
+      </div>
+    </div></section>
+    <div class="composer-wrap">
+      <form class="composer" id="form">
+        <textarea id="input" rows="1" placeholder="Message AI Loop…" autocomplete="off"></textarea>
+        <button class="send" id="send" type="submit" aria-label="Send message">↑</button>
+      </form>
+      <div class="hint">AI Loop can make mistakes. Check important information.</div>
+    </div>
+  </main>
+</div>
+<script>
+  // The Worker is deployed, but its public workers.dev address is intentionally disabled for now.
+  // Once public access is enabled and CORS is configured, this URL will connect the chat to it.
+  const API_URL = "https://recursion-lab-ai.pagey101212.workers.dev/chat";
+  const $ = (id) => document.getElementById(id);
+  let messages = [];
+  let chats = JSON.parse(localStorage.getItem("ai-loop-chats") || "[]");
+  let busy = false;
+
+  function saveChat(){
+    if(!messages.length) return;
+    const title = (messages.find(m=>m.role==="user")?.content || "New chat").slice(0,42);
+    const current = {title, messages, updated:Date.now()};
+    if(chats.length && chats[0].active) chats.shift();
+    chats.unshift({...current,active:true});
+    chats = chats.slice(0,20);
+    localStorage.setItem("ai-loop-chats",JSON.stringify(chats));
+    renderHistory();
+  }
+  function renderHistory(){
+    const host=$("history"); host.innerHTML="";
+    chats.forEach((c,i)=>{
+      const b=document.createElement("button"); b.className="history-item"; b.textContent=c.title;
+      b.onclick=()=>{messages=c.messages||[]; renderMessages(); chats=chats.map((x,j)=>({...x,active:j===i}));renderHistory();};
+      host.appendChild(b);
+    });
+  }
+  function addMessage(role,content){
+    const welcome=$("welcome"); if(welcome) welcome.remove();
+    const row=document.createElement("div"); row.className="message "+role;
+    const avatar=document.createElement("div"); avatar.className="avatar"; avatar.textContent=role==="assistant"?"∞":"Y";
+    const bubble=document.createElement("div"); bubble.className="bubble"; bubble.textContent=content;
+    row.append(avatar,bubble); $("inner").appendChild(row); scrollBottom(); return bubble;
+  }
+  function renderMessages(){
+    $("inner").innerHTML="";
+    if(!messages.length){location.reload();return;}
+    messages.forEach(m=>addMessage(m.role,m.content));
+  }
+  function scrollBottom(){const c=$("chat");c.scrollTop=c.scrollHeight;}
+  async function sendMessage(text){
+    if(busy || !text.trim()) return;
+    busy=true; $("send").disabled=true; $("status").textContent="Thinking…";
+    messages.push({role:"user",content:text.trim()}); addMessage("user",text.trim()); $("input").value=""; resizeInput(); saveChat();
+    const pending=addMessage("assistant","Thinking…"); pending.classList.add("typing");
+    try{
+      const response=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages})});
+      if(!response.ok) throw new Error("The AI service returned "+response.status+".");
+      const data=await response.json();
+      if(!data.reply) throw new Error("The AI service returned an empty reply.");
+      pending.classList.remove("typing"); pending.textContent=data.reply;
+      messages.push({role:"assistant",content:data.reply}); saveChat();
+      $("status").textContent="Ready";
+    }catch(err){
+      pending.classList.remove("typing"); pending.textContent="The AI connection is not available yet. The Cloudflare Worker is deployed, but public access is still switched off. We can enable and connect it when you're ready.";
+      $("status").textContent="Not connected";
+    }finally{busy=false;$("send").disabled=false;scrollBottom();}
+  }
+  function resizeInput(){const el=$("input");el.style.height="auto";el.style.height=Math.min(el.scrollHeight,180)+"px";}
+  $("form").addEventListener("submit",e=>{e.preventDefault();sendMessage($("input").value);});
+  $("input").addEventListener("input",resizeInput);
+  $("input").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("form").requestSubmit();}});
+  $("newChat").onclick=()=>{messages=[];$("inner").innerHTML='<div class="welcome" id="welcome"><div class="big-mark">∞</div><h1>What can I help with?</h1><p class="sub">A new conversation starts here.</p><div class="suggestions"><button class="suggestion" data-prompt="Explain how recursive prompting works, with a simple example."><strong>Explore an idea</strong><small>Learn something interesting</small></button><button class="suggestion" data-prompt="Help me plan a small coding project from scratch."><strong>Build something</strong><small>Turn an idea into a project</small></button><button class="suggestion" data-prompt="Give me three unusual science questions worth investigating."><strong>Get curious</strong><small>Find a question worth exploring</small></button><button class="suggestion" data-prompt="Tell me a short, surprising fact and explain why it matters."><strong>Surprise me</strong><small>Something unexpected</small></button></div></div>';bindSuggestions();$("status").textContent="Ready";};
+  function bindSuggestions(){document.querySelectorAll("[data-prompt]").forEach(b=>b.onclick=()=>sendMessage(b.dataset.prompt));}
+  bindSuggestions();renderHistory();
+</script>
+</body>
+</html>
